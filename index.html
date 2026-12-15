@@ -295,10 +295,55 @@
       .signup { margin-top: 1.5rem; }
       .drop { margin-top: 1.5rem; }
     }
+
+    /* ---- Top slider: photo, then video ---- */
+    .slider { position: relative; z-index: 1; height: min(56.25vw, 84vh); height: min(56.25vw, 84svh); }
+    .track { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .track::-webkit-scrollbar { display: none; }
+    .slide { flex: 0 0 100%; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+    .slide img, .slide video { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .slide img { object-position: 60% 5%; }
+    .slide video { object-position: 50% 20%; }
+    .bars { position: absolute; left: 50%; bottom: .75rem; transform: translateX(-50%); display: flex; gap: .5rem; }
+    .bars button { width: 2.75rem; height: 1.5rem; margin: 0; padding: 0; border: 0; background: linear-gradient(#fff, #fff) center / 100% 2px no-repeat; opacity: .4; }
+    .bars button:hover { background: linear-gradient(#fff, #fff) center / 100% 2px no-repeat; }
+    .bars button[aria-current="true"] { opacity: 1; }
+    .slider ~ .page { min-height: 0; }
+    .slider ~ .page main { padding-top: 1.5rem; }
+    @media (max-width: 700px) { .slider { height: 112vw; max-height: 66svh; } .slider ~ .page .headline { margin-top: 1.25rem; } .slider ~ .page .signup { margin-top: 1.5rem; } }
   </style>
 </head>
 
 <body>
+  <section class="slider" aria-roledescription="carousel" aria-label="bits">
+    <div class="track" id="track">
+      <div class="slide"><img src="slide-photo.jpg" alt="Runner wearing the red bits hat"></div>
+      <div class="slide"><video id="slide-video" muted playsinline preload="auto" poster="slide-video.jpg" aria-label="Runner sprinting in the red bits hat"><source src="slide-video.mp4" type="video/mp4"></video></div>
+    </div>
+    <div class="bars"><button type="button" aria-label="Show photo" aria-current="true"></button><button type="button" aria-label="Show video"></button></div>
+  </section>
+  <script>
+    (function () {
+      var track = document.getElementById('track'), video = document.getElementById('slide-video');
+      var bars = document.querySelectorAll('.bars button'), current = 0, timer;
+      var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      function go(i) { track.scrollTo({ left: i * track.clientWidth, behavior: still ? 'auto' : 'smooth' }); }
+      function enter(i) {
+        current = i; clearTimeout(timer);
+        bars.forEach(function (b, n) { b.setAttribute('aria-current', n === i); });
+        if (i === 1) { video.currentTime = 0; var p = video.play(); if (p) p.catch(function () {}); }
+        else { video.pause(); if (!still) timer = setTimeout(function () { go(1); }, 4000); }
+      }
+      track.addEventListener('scroll', function () {
+        var i = Math.round(track.scrollLeft / track.clientWidth);
+        if (i !== current) enter(i);
+      }, { passive: true });
+      video.addEventListener('ended', function () { if (!still) go(0); });
+      bars.forEach(function (b, n) { b.addEventListener('click', function () { go(n); }); });
+      enter(0);
+    })();
+  </script>
+
   <div class="page">
 
     <main>

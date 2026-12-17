@@ -441,6 +441,7 @@ var STORY = {
         if (text) thanks.textContent = text;
         form.hidden = true;
         thanks.hidden = false;
+        document.cookie = 'bits_popup=1; max-age=31536000; path=/; SameSite=Lax';
         thanks.focus();
       }
 
@@ -593,6 +594,126 @@ var STORY = {
     window.addEventListener('hashchange', route);
     route();
   })();
+</script>
+
+<!-- Signup popup. Photo: put popup-photo.jpg next to this page. -->
+<style>
+  #pop { width:min(52rem, calc(100vw - 2rem)); max-height:calc(100vh - 2rem); padding:0; border:1px solid var(--ink); background:var(--bg); color:var(--ink); overflow:auto; }
+  #pop::backdrop { background:rgba(0,0,0,.65); }
+  #pop[open] { display:grid; grid-template-columns:1fr 1fr; }
+  #pop .pop-photo { background:#000; position:relative; min-height:30rem; }
+  #pop .pop-photo img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:grayscale(1) brightness(.75); }
+  #pop .pop-side { padding:4rem 2rem 2.5rem; text-align:center; align-self:center; }
+  #pop h2 { margin:0; font-weight:500; font-size:clamp(1.6rem,3vw,2.1rem); line-height:1.15; text-wrap:balance; }
+  #pop .pop-sub { margin:1.25rem 0; font-size:.8rem; line-height:1.8; letter-spacing:.08em; }
+  #pop .pop-legal { margin:1rem 0 0; font-size:.62rem; line-height:1.7; letter-spacing:.08em; }
+  #pop a { color:inherit; text-underline-offset:3px; }
+  #pop .pop-close { position:absolute; top:.5rem; right:.5rem; z-index:2; width:2.75rem; height:2.75rem; margin:0; padding:0; font-size:1.5rem; letter-spacing:0; background:var(--bg); color:var(--ink); border:0; }
+  @media (max-width:640px) { #pop[open] { grid-template-columns:1fr; } #pop .pop-photo { min-height:11rem; } #pop .pop-side { padding:2rem 1.5rem; } }
+  /* Layout modeled on the reference popup */
+  #pop { width:min(64rem, calc(100vw - 2rem)); border:0; border-radius:1.5rem; text-transform:none; }
+  #pop[open] { grid-template-columns:1fr 2fr; }
+  #pop .pop-photo { min-height:32rem; }
+  #pop .pop-photo img { filter:none; }
+  #pop .pop-side { padding:4.5rem 3rem 3.5rem; }
+  #pop h2 { font-weight:800; font-size:clamp(2rem,5vw,3.75rem); }
+  #pop .pop-sub { max-width:33rem; margin:2rem auto; font-size:1.05rem; line-height:1.4; letter-spacing:0; }
+  #pop input[type="email"] { max-width:30rem; height:3.75rem; padding:0 1.5rem; text-align:left; letter-spacing:0; border:1.5px solid var(--ink); border-radius:.5rem; }
+  #pop input::placeholder { font-size:1rem; font-stretch:100%; letter-spacing:0; text-transform:none; }
+  #pop button[type="submit"] { display:block; max-width:21rem; height:4.25rem; margin:2.5rem auto 0; font-size:1.05rem; font-weight:800; letter-spacing:0; text-transform:none; border-radius:.5rem; }
+  #pop .pop-close { top:1.25rem; right:1.25rem; width:3rem; height:3rem; border:2px solid var(--ink); border-radius:50%; font-weight:300; font-size:2rem; line-height:1; }
+  @media (max-width:640px) { #pop[open] { grid-template-columns:1fr; } #pop .pop-photo { min-height:11rem; } #pop .pop-side { padding:2rem 1.5rem; } }
+  #pop { --bg:#e1dfd4; --ink:#000; width:min(94rem, calc(100vw - 4rem)); max-width:58rem; border-radius:1.25rem; -webkit-font-smoothing:antialiased; }
+  #pop::backdrop { background:rgba(10,10,8,.75); }
+  #pop[open] { grid-template-columns:1fr 2fr; }
+  #pop .pop-side { padding:4.5rem 2.5rem 3rem; }
+  #pop h2 { font-weight:850; font-size:clamp(2rem,4.4vw,3.4rem); letter-spacing:-.02em; }
+  #pop .pop-sub { font-weight:500; font-size:1rem; }
+  #pop input[type="email"] { font-weight:500; }
+  #pop button[type="submit"], #pop button[type="submit"]:hover { background:#000; color:#fff; }
+  #pop button[type="submit"]:hover { opacity:.85; }
+  @media (max-width:640px) { #pop { width:calc(100vw - 1.5rem); } #pop[open] { grid-template-columns:1fr; } #pop .pop-side { padding:2rem 1.25rem; } #pop .pop-photo { min-height:11rem; } }
+</style>
+<style>
+  /* No photo file yet: show the form on its own */
+  #pop.no-photo { max-width:40rem; }
+  #pop.no-photo[open] { grid-template-columns:1fr; }
+  #pop.no-photo .pop-photo { display:none; }
+  #pop.no-photo .pop-side { padding-top:3rem; }
+</style>
+<style>
+  /* Faint close x, shown 3 seconds after the popup opens */
+  #pop .pop-x { position:absolute; top:.5rem; right:.5rem; z-index:2; width:2.75rem; height:2.75rem; margin:0; padding:0; border:0; background:transparent; color:var(--ink); font-size:1.6rem; font-weight:300; letter-spacing:0; line-height:1; opacity:.4; }
+  #pop .pop-x:hover, #pop .pop-x:focus-visible { opacity:1; background:transparent; color:var(--ink); }
+</style>
+<dialog id="pop" aria-labelledby="pop-title">
+  <button type="button" class="pop-x" aria-label="Close" hidden>&times;</button>
+  <div class="pop-photo"><img src="popup-photo.jpg" alt="" onerror="this.closest('dialog').classList.add('no-photo')"></div>
+  <div class="pop-side">
+    <h2 id="pop-title" tabindex="-1" autofocus style="outline:none">Never Miss a Drop</h2>
+    <div id="pop-ask">
+      <p class="pop-sub">Be first to every drop and meet the people who inspire them. Enter your email to stay in the loop. By signing up you accept our <a href="terms.html" target="_blank">Terms of Use</a> and <a href="privacy.html" target="_blank">Privacy Policy</a>.</p>
+      <form id="pop-form">
+        <label class="sr-only" for="pop-email">Your email address</label>
+        <input id="pop-email" name="EMAIL" type="email" autocomplete="email" placeholder="Your email address" required>
+        <button type="submit">Submit</button>
+        <div aria-hidden="true" style="position:absolute;left:-5000px;"><input type="text" name="b_a43a8255c82288c4b775a824a_1c4c922a61" tabindex="-1" value="" autocomplete="off"></div>
+        <p class="error" role="alert" hidden>Something went wrong. Please try again.</p>
+      </form>
+    </div>
+    <p class="pop-sub" id="pop-done" role="status" hidden>You're in. See you at the next drop.</p>
+  </div>
+</dialog>
+<script>
+(function () {
+  var pop = document.getElementById('pop'), form = document.getElementById('pop-form'),
+      home = document.getElementById('signup-form'), button = form.querySelector('button'),
+      error = form.querySelector('.error');
+  function seen() { return /(^|; )bits_popup=1/.test(document.cookie); }
+  function remember() { document.cookie = 'bits_popup=1; max-age=31536000; path=/; SameSite=Lax'; }
+
+  pop.querySelector('.pop-x').addEventListener('click', function () { pop.close(); });
+
+  // Tapping outside the popup closes it (Esc works too).
+  pop.addEventListener('click', function (e) {
+    var r = pop.getBoundingClientRect();
+    if (e.clientX && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) pop.close();
+  });
+  pop.addEventListener('close', remember);
+
+  if (!seen()) {
+    var wait = setTimeout(function () {
+      if (seen() || home.hidden || !pop.showModal) return; // home.hidden: already signed up there
+      remember();
+      pop.showModal();
+      setTimeout(function () { pop.querySelector('.pop-x').hidden = false; }, 3000);
+    }, 5000);
+    // Clicking through to Our Story cancels the popup.
+    window.addEventListener('hashchange', function () { if (location.hash === '#story') clearTimeout(wait); });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (button.disabled) return;
+    button.disabled = true; error.hidden = true;
+    var cb = 'bitsPop' + Date.now(), script = document.createElement('script');
+    var timer = setTimeout(function () { done(false); }, 12000);
+    function done(ok) {
+      clearTimeout(timer); window[cb] = function () {}; script.remove(); button.disabled = false;
+      if (!ok) { error.hidden = false; return; }
+      remember();
+      document.getElementById('pop-ask').hidden = true;
+      document.getElementById('pop-done').hidden = false;
+    }
+    window[cb] = function (d) { done(!!d && (d.result === 'success' || /already subscribed/i.test(d.msg || ''))); };
+    var params = new URLSearchParams(new FormData(form));
+    params.set('c', cb);
+    // Same Mailchimp audience as the form on the home page.
+    script.src = home.getAttribute('action').replace('/subscribe/post?', '/subscribe/post-json?') + '&' + params;
+    script.onerror = function () { done(false); };
+    document.body.appendChild(script);
+  });
+})();
 </script>
 </body>
 </html>

@@ -341,7 +341,10 @@
     #story-view .name { margin:1.5rem 0 0; font-size:1.5rem; }
     #story-view blockquote { margin:1.5rem 0 0; font-size:clamp(1.8rem,5vw,2.6rem); }
     #story-view .body { text-align:left; font-size:1rem; line-height:1.85; }
-    #story-view .cause { background:var(--deep); border:1px solid var(--ink); padding:2.5rem 1.75rem; }
+    #story-view .cause { padding:2.5rem 0; }
+    #story-view .quarterly-cause-link { text-decoration-line:underline; text-decoration-thickness:.075em; text-underline-offset:.2em; font:500 1.18rem/1.2 "Bitter", Georgia, serif; font-stretch:112%; letter-spacing:.16em; }
+    #story-view .quarterly-cause-link:hover { text-decoration-thickness:.12em; }
+    #story-view .quarterly-cause-arrow { display:inline-block; margin-inline-start:.55em; font:400 .95em/1 Arial, sans-serif; letter-spacing:0; vertical-align:0; }
     #story-view .cause p { margin:.75rem 0 0; line-height:1.7; }
     #story-view .cause h2 { margin:0; font-size:1.8rem; }
     #story-view .cause .pct { font-size:4rem; color:var(--red); }
@@ -373,6 +376,7 @@
   .s-foot .home-social { margin:0 0 1.75rem; }
   #story-view .col > .signup { margin-left:auto; margin-right:auto; text-align:center; }
   #story-view .signup .thanks { min-height:3.5rem; }
+  #story-view #st-form button { white-space:normal; text-wrap:balance; text-align:center; line-height:1.4; }
   /* Our Story page: body text in Bitter, bold words in Coustard (closest match to the logo) */
   #story-view, #story-view h1, #story-view h2, #story-view blockquote, #story-view .serif, #story-view .btn, #story-view .s-foot small, #story-view .story-link { font-family:"Bitter", Georgia, serif; }
   #story-view h1, #story-view h2, #story-view blockquote, #story-view .serif { font-family:"Coustard", "Bitter", Georgia, serif; font-weight:900; font-style:italic; font-synthesis:style; letter-spacing:-.01em; }
@@ -634,7 +638,7 @@ var STORY = {
     <div class="body" id="st-body"></div>
     <div class="cause" id="st-cause"></div>
     <p class="tie serif" id="st-tie"></p>
-    <div class="signup"><form id="st-form" action="https://bitsathletics.us10.list-manage.com/subscribe/post?u=a43a8255c82288c4b775a824a&amp;id=1c4c922a61&amp;f_id=005fece3f0" method="post"><div class="field"><label class="sr-only" for="st-email">Email address</label><input id="st-email" name="EMAIL" type="email" inputmode="email" autocomplete="email" placeholder="Enter Email Address" required><button type="submit">Join the drop</button></div><div aria-hidden="true" style="position:absolute;left:-5000px;"><input type="text" name="b_a43a8255c82288c4b775a824a_1c4c922a61" tabindex="-1" value="" autocomplete="off"></div><p class="error" id="st-error" role="alert" hidden>Something went wrong. Please try again.</p></form><p class="thanks" id="st-thanks" role="status" tabindex="-1" hidden>You’re on the list.</p><p class="note" id="st-note"></p></div>
+    <div class="signup"><form id="st-form" action="https://bitsathletics.us10.list-manage.com/subscribe/post?u=a43a8255c82288c4b775a824a&amp;id=1c4c922a61&amp;f_id=005fece3f0" method="post"><div class="field"><label class="sr-only" for="st-email">Email address</label><input id="st-email" name="EMAIL" type="email" inputmode="email" autocomplete="email" placeholder="Enter Email Address" required><button type="submit">Get First Access to Archie's Drop</button></div><div aria-hidden="true" style="position:absolute;left:-5000px;"><input type="text" name="b_a43a8255c82288c4b775a824a_1c4c922a61" tabindex="-1" value="" autocomplete="off"></div><p class="error" id="st-error" role="alert" hidden>Something went wrong. Please try again.</p></form><p class="thanks" id="st-thanks" role="status" tabindex="-1" hidden>You’re on the list.</p><p class="note" id="st-note"></p></div>
     <div class="archive"><h2>Past stories</h2><div class="past" id="st-past"></div></div>
   </div>
 
@@ -707,8 +711,11 @@ var STORY = {
       if (on) (S.story || []).forEach(function (t) { body.appendChild(el('p', t)); });
       body.hidden = !body.children.length;
       var c = $('st-cause'); c.textContent = '';
-      var causeHeading = el('h2'), causeLink = el('a', 'This month’s cause');
+      var causeHeading = el('h2'), causeLink = el('a', 'Meet Archie', 'quarterly-cause-link');
+      var causeArrow = el('span', '→', 'quarterly-cause-arrow');
+      causeArrow.setAttribute('aria-hidden', 'true');
       causeLink.href = '#cause';
+      causeLink.appendChild(causeArrow);
       causeHeading.appendChild(causeLink); c.appendChild(causeHeading);
       var given = on && S.cause && S.percent;
       if (given) {

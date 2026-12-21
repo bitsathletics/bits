@@ -1040,19 +1040,23 @@ var STORY = {
   });
   pop.addEventListener('close', remember);
 
-  if (!seen()) {
-    var wait = setTimeout(function () {
-      if (seen() || home.hidden || location.hash === '#cause' || !pop.showModal) return; // home.hidden: already signed up there
+  var wait;
+  function routePopup() {
+    clearTimeout(wait);
+    if (location.hash !== '#story') {
+      if (pop.open) pop.close();
+      return;
+    }
+    if (seen() || home.hidden || !pop.showModal) return;
+    wait = setTimeout(function () {
+      if (location.hash !== '#story' || seen() || home.hidden || pop.open) return;
       remember();
       pop.showModal();
       setTimeout(function () { pop.querySelector('.pop-x').hidden = false; }, 3000);
     }, 5000);
-    // Let visitors read either editorial page without the signup popup.
-    window.addEventListener('hashchange', function () {
-      if (location.hash === '#story' || location.hash === '#cause') clearTimeout(wait);
-      if (location.hash === '#cause' && pop.open) pop.close();
-    });
   }
+  window.addEventListener('hashchange', routePopup);
+  routePopup();
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();

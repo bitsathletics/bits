@@ -416,6 +416,21 @@
   #cause-view .cause-copy p { margin: 0 0 1.3rem; }
   #cause-view .cause-copy .cause-attribution { margin: 0 0 .25rem; color: #303030; font: 400 .6875rem/1.45 var(--sans); letter-spacing: .15em; text-transform: uppercase; }
   #cause-view .cause-copy p:last-child { margin-bottom: 0; }
+  #cause-view .cause-signup {
+    --ink: #141414;
+    --bg: #fff;
+    width: 100%;
+    max-width: 24rem;
+    margin: 1.5rem auto 0;
+    color: var(--ink);
+    font-family: var(--sans);
+    text-align: center;
+  }
+  #cause-view .cause-signup .reason {
+    margin-bottom: 1.25rem;
+    text-transform: uppercase;
+  }
+  #cause-view .cause-signup .reason span { display: block; }
   @media (max-width: 640px) {
     #shop-view .topnav { position: relative; top: auto; right: auto; justify-content: center; padding-top: 1.1rem; }
     #cause-view .s-head .logo, #story-view .s-head .logo { font-size: clamp(2rem, 9.5vw, 3rem); }
@@ -753,8 +768,83 @@ var STORY = {
       <p>It's been the hardest thing we've ever gone through. But Archie has a light about him that's impossible to miss. He brings joy to everyone he meets, and it's hard to stay in the dark for long when you're around him. He's taught us to slow down, to celebrate small wins, and to notice the good stuff that used to fly right past us. That's the beauty we've found in the struggle. It doesn't make the hard parts go away, but it's there every single day if you look for it.</p>
       <p>Afton and I are starting The Archie Foundation to turn some of that into action. We'll be funding research toward real treatments for L-CMD and giving directly to families walking the same road we are. I'm also racing Ironman 70.3 Utah next year for him.</p>
     </div>
+    <section class="cause-signup" aria-labelledby="archie-signup-title">
+      <form id="archie-signup-form" aria-labelledby="archie-signup-title" action="https://bitsathletics.us10.list-manage.com/subscribe/post?u=a43a8255c82288c4b775a824a&amp;id=1c4c922a61&amp;f_id=005fece3f0" method="post">
+        <h2 class="reason" id="archie-signup-title"><span>Get first access</span> <span>to Archie&rsquo;s drop</span></h2>
+        <div class="field">
+          <label class="sr-only" for="archie-email">Email address</label>
+          <input id="archie-email" name="EMAIL" type="email" inputmode="email" autocomplete="email" placeholder="Enter Email Address" required>
+          <button type="submit">Join the list</button>
+        </div>
+        <div aria-hidden="true" style="position:absolute;left:-5000px;"><input type="text" name="b_a43a8255c82288c4b775a824a_1c4c922a61" tabindex="-1" value="" autocomplete="off"></div>
+        <p class="error" id="archie-signup-error" role="alert" hidden>Something went wrong. Please try again.</p>
+      </form>
+
+      <p class="thanks" id="archie-signup-thanks" role="status" tabindex="-1" hidden>You're on the list.</p>
+    </section>
   </article>
 </section>
+  <script>
+    (function () {
+      var form = document.getElementById('archie-signup-form');
+      var thanks = document.getElementById('archie-signup-thanks');
+      var error = document.getElementById('archie-signup-error');
+      var button = form.querySelector('button');
+      var busy = false;
+
+      function showThanks(text) {
+        if (text) thanks.textContent = text;
+        form.hidden = true;
+        thanks.hidden = false;
+        document.cookie = 'bits_popup=1; max-age=31536000; path=/; SameSite=Lax';
+        thanks.focus();
+      }
+
+      function showError() {
+        busy = false;
+        button.disabled = false;
+        error.hidden = false;
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (busy) return;
+        busy = true;
+        error.hidden = true;
+        button.disabled = true;
+
+        // Mailchimp's post-json endpoint answers via JSONP, so the page never
+        // reloads and we get a real success or error back.
+        var cb = 'mcArchieCallback' + Date.now();
+        var script = document.createElement('script');
+        var timer;
+
+        function cleanup() {
+          clearTimeout(timer);
+          delete window[cb];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cb] = function (data) {
+          cleanup();
+          if (data && data.result === 'success') {
+            showThanks("You're on the list.");
+          } else if (data && /already subscribed/i.test(data.msg || '')) {
+            showThanks("You're already on the list.");
+          } else {
+            showError();
+          }
+        };
+
+        var params = new URLSearchParams(new FormData(form));
+        params.set('c', cb);
+        script.src = form.getAttribute('action').replace('/subscribe/post?', '/subscribe/post-json?') + '&' + params.toString();
+        script.onerror = function () { cleanup(); showError(); };
+        timer = setTimeout(function () { cleanup(); showError(); }, 12000);
+        document.body.appendChild(script);
+      });
+    })();
+  </script>
 
 <script>
   (function () {

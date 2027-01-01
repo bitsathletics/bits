@@ -897,6 +897,9 @@ var HAT_PHOTOS = {
       worn.className = 'worn';
       worn.alt = '';
       worn.onload = function () { open.appendChild(worn); };
+      // No worn-<color>.jpg yet: show a gallery shot instead.
+      var spare = { black: 'gallery-black-1.jpg', blue: 'gallery-blue-1.jpg' }[color.toLowerCase()];
+      if (spare) worn.onerror = function () { worn.onerror = null; worn.src = spare; };
       worn.src = 'worn-' + color.toLowerCase() + '.jpg';
     }
     openers[color.toLowerCase()] = function () {
